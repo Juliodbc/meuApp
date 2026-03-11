@@ -11,7 +11,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/home',
     name: 'Home',
     component: HomePage
+  },
+  {
+    path:'/tarefas', component: () => import('../views/tarefasPage.vue')
   }
+  
+
 ]
 
 const router = createRouter({
