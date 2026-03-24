@@ -2,90 +2,82 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-
-        <!-- botão voltar -->
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/"></ion-back-button>
-        </ion-buttons>
-
         <ion-title>Tarefas</ion-title>
-
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
 
-      <!-- Card adicionar -->
+      <!-- 🔹 ADICIONAR -->
       <ion-card>
         <ion-card-header>
           <ion-card-title>Nova tarefa</ion-card-title>
         </ion-card-header>
 
         <ion-card-content>
-
           <ion-item>
             <ion-input
               v-model="novaTarefa"
-              placeholder="Digite sua tarefa..."
-              clear-input
-            ></ion-input>
-
-            <ion-button slot="end" @click="adicionarTarefa">
+              placeholder="Digite uma tarefa..."
+            />
+            <ion-button @click="adicionarNova">
               <ion-icon :icon="add"></ion-icon>
             </ion-button>
           </ion-item>
-
-          <ion-text color="danger" v-if="erro">
-            <p class="erro">Digite uma tarefa válida.</p>
-          </ion-text>
-
         </ion-card-content>
       </ion-card>
 
-      <!-- Lista -->
-      <ion-card v-if="tarefas.length > 0">
-        <ion-card-header>
-          <ion-card-title>Minhas tarefas</ion-card-title>
-        </ion-card-header>
+      <!-- 🔹 BUSCA -->
+      <ion-item>
+        <ion-input
+          v-model="busca"
+          placeholder="Buscar tarefas..."
+        />
+      </ion-item>
 
-        <ion-list>
+      <!-- 🔹 FILTRO (igual PDF) -->
+      <ion-segment v-model="filtroAtivo">
+        <ion-segment-button value="todas">
+          <ion-label>Todas</ion-label>
+        </ion-segment-button>
 
-          <ion-item
-            v-for="(tarefa, index) in tarefas"
-            :key="index"
-            class="tarefa-item"
-          >
-            <ion-label>
-              {{ tarefa }}
-            </ion-label>
+        <ion-segment-button value="pendentes">
+          <ion-label>Pendentes</ion-label>
+        </ion-segment-button>
 
-            <ion-button
-              fill="clear"
-              color="danger"
-              slot="end"
-              @click="removerTarefa(index)"
-            >
-              <ion-icon :icon="trash"></ion-icon>
-            </ion-button>
+        <ion-segment-button value="feitas">
+          <ion-label>Feitas</ion-label>
+        </ion-segment-button>
+      </ion-segment>
 
-          </ion-item>
+      <!-- 🔹 LISTA COM COMPONENTE -->
+      <CardTarefa
+        v-for="tarefa in filtradas"
+        :key="tarefa.id"
+        :tarefa="tarefa"
+        @remover="remover"
+        @concluir="concluir"
+      />
 
-        </ion-list>
+      <!-- 🔹 STATUS -->
+      <ion-card v-if="filtradas.length === 0">
+        <ion-card-content class="ion-text-center">
+          Nenhuma tarefa encontrada.
+        </ion-card-content>
       </ion-card>
 
-      <div v-if="tarefas.length === 0" class="empty">
-        <ion-text color="medium">
-          <p>Nenhuma tarefa adicionada ainda.</p>
-        </ion-text>
-      </div>
+      <!-- 🔹 CONTADOR -->
+      <ion-text class="contador">
+        Pendentes: {{ totalPendentes }}
+      </ion-text>
 
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
-import { add, trash } from 'ionicons/icons'
+import { ref } from 'vue'
+import { add } from 'ionicons/icons'
 
 import {
   IonPage,
@@ -93,82 +85,74 @@ import {
   IonToolbar,
   IonTitle,
   IonContent,
-  IonItem,
   IonInput,
+  IonItem,
   IonButton,
-  IonList,
-  IonLabel,
-  IonText,
   IonCard,
   IonCardHeader,
   IonCardTitle,
   IonCardContent,
-  IonButtons,
-  IonBackButton,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
+  IonText,
   IonIcon
 } from '@ionic/vue'
 
+import CardTarefa from '../components/CardTarefa.vue'
+import { useTarefas } from '../composables/useTarefas'
+
+const {
+  busca,
+  filtroAtivo,
+  filtradas,
+  totalPendentes,
+  adicionar,
+  remover,
+  concluir
+} = useTarefas()
+
 const novaTarefa = ref('')
-const tarefas = ref<string[]>([])
-const erro = ref(false)
 
-onMounted(() => {
-  const dados = localStorage.getItem('tarefas')
-  if (dados) {
-    tarefas.value = JSON.parse(dados)
-  }
-})
-
-watch(tarefas, (novaLista) => {
-  localStorage.setItem('tarefas', JSON.stringify(novaLista))
-}, { deep: true })
-
-const adicionarTarefa = () => {
-  if (novaTarefa.value.trim() === '') {
-    erro.value = true
-    return
-  }
-
-  tarefas.value.push(novaTarefa.value)
+function adicionarNova() {
+  adicionar(novaTarefa.value)
   novaTarefa.value = ''
-  erro.value = false
-}
-
-const removerTarefa = (index: number) => {
-  tarefas.value.splice(index, 1)
 }
 </script>
 
 <style scoped>
 
-ion-card{
-  margin-bottom: 20px;
+/* espaçamento geral */
+ion-card {
+  margin-bottom: 16px;
 }
 
-.tarefa-item{
-  --padding-start: 10px;
-  --inner-padding-end: 10px;
+/* input + botão alinhado bonito */
+ion-item {
+  --inner-padding-end: 6px;
 }
 
-.erro{
-  margin-top: 8px;
+/* segment mais respirável */
+ion-segment {
+  margin: 16px 0;
+}
+
+/* contador */
+.contador {
+  display: block;
+  margin-top: 16px;
   font-size: 14px;
+  opacity: 0.7;
 }
 
-.empty{
+/* botão mais clean */
+ion-button {
+  height: 36px;
+}
+
+/* centralização fallback */
+.ion-text-center {
   text-align: center;
-  margin-top: 40px;
-  opacity: 0.7;
-}
-
-/* 🎯 Ajuste visual dos ícones */
-ion-icon {
-  font-size: 18px;
-}
-
-/* leve transparência nos botões clean */
-ion-button[fill="clear"] {
-  opacity: 0.7;
 }
 
 </style>
