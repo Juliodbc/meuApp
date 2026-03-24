@@ -8,13 +8,17 @@
 
     <ion-content class="ion-padding">
 
-      <!-- INPUT -->
+      <!-- 🔹 ADICIONAR -->
       <ion-card>
+        <ion-card-header>
+          <ion-card-title>Nova tarefa</ion-card-title>
+        </ion-card-header>
+
         <ion-card-content>
           <ion-item>
             <ion-input
               v-model="novaTarefa"
-              placeholder="Nova tarefa..."
+              placeholder="Digite uma tarefa..."
             />
             <ion-button @click="adicionarNova">
               <ion-icon :icon="add"></ion-icon>
@@ -23,22 +27,30 @@
         </ion-card-content>
       </ion-card>
 
-      <!-- BUSCA -->
+      <!-- 🔹 BUSCA -->
       <ion-item>
         <ion-input
           v-model="busca"
-          placeholder="Buscar tarefa..."
+          placeholder="Buscar tarefas..."
         />
       </ion-item>
 
-      <!-- FILTROS -->
+      <!-- 🔹 FILTRO (igual PDF) -->
       <ion-segment v-model="filtroAtivo">
-        <ion-segment-button value="todas">Todas</ion-segment-button>
-        <ion-segment-button value="pendentes">Pendentes</ion-segment-button>
-        <ion-segment-button value="feitas">Feitas</ion-segment-button>
+        <ion-segment-button value="todas">
+          <ion-label>Todas</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="pendentes">
+          <ion-label>Pendentes</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="feitas">
+          <ion-label>Feitas</ion-label>
+        </ion-segment-button>
       </ion-segment>
 
-      <!-- LISTA -->
+      <!-- 🔹 LISTA COM COMPONENTE -->
       <CardTarefa
         v-for="tarefa in filtradas"
         :key="tarefa.id"
@@ -47,8 +59,15 @@
         @concluir="concluir"
       />
 
-      <!-- CONTADOR -->
-      <ion-text>
+      <!-- 🔹 STATUS -->
+      <ion-card v-if="filtradas.length === 0">
+        <ion-card-content class="ion-text-center">
+          Nenhuma tarefa encontrada.
+        </ion-card-content>
+      </ion-card>
+
+      <!-- 🔹 CONTADOR -->
+      <ion-text class="contador">
         Pendentes: {{ totalPendentes }}
       </ion-text>
 
@@ -59,6 +78,26 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { add } from 'ionicons/icons'
+
+import {
+  IonPage,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonInput,
+  IonItem,
+  IonButton,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
+  IonText,
+  IonIcon
+} from '@ionic/vue'
 
 import CardTarefa from '../components/CardTarefa.vue'
 import { useTarefas } from '../composables/useTarefas'
@@ -82,11 +121,38 @@ function adicionarNova() {
 </script>
 
 <style scoped>
+
+/* espaçamento geral */
+ion-card {
+  margin-bottom: 16px;
+}
+
+/* input + botão alinhado bonito */
+ion-item {
+  --inner-padding-end: 6px;
+}
+
+/* segment mais respirável */
 ion-segment {
   margin: 16px 0;
 }
 
-ion-card {
-  border-radius: 12px;
+/* contador */
+.contador {
+  display: block;
+  margin-top: 16px;
+  font-size: 14px;
+  opacity: 0.7;
 }
+
+/* botão mais clean */
+ion-button {
+  height: 36px;
+}
+
+/* centralização fallback */
+.ion-text-center {
+  text-align: center;
+}
+
 </style>
