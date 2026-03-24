@@ -1,4 +1,4 @@
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 
 interface Tarefa {
   id: number
@@ -10,6 +10,19 @@ export function useTarefas() {
   const tarefas = ref<Tarefa[]>([])
   const busca = ref('')
   const filtroAtivo = ref<'todas' | 'pendentes' | 'feitas'>('todas')
+
+
+  onMounted(() => {
+    const dados = localStorage.getItem('tarefas')
+
+    if (dados) {
+      tarefas.value = JSON.parse(dados)
+    }
+  })
+
+  watch(tarefas, (novaLista) => {
+    localStorage.setItem('tarefas', JSON.stringify(novaLista))
+  }, { deep: true })
 
   const filtradas = computed(() => {
     const termo = busca.value.toLowerCase()
@@ -29,6 +42,7 @@ export function useTarefas() {
 
   function adicionar(texto: string) {
     if (!texto.trim()) return
+
     tarefas.value.push({
       id: Date.now(),
       texto,
@@ -45,7 +59,6 @@ export function useTarefas() {
     if (t) t.feita = !t.feita
   }
 
-  // 🔥 Watch obrigatório
   watch(totalPendentes, (valor) => {
     if (valor === 0 && tarefas.value.length > 0) {
       alert('Parabéns! Todas as tarefas foram concluídas!')
