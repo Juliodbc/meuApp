@@ -68,7 +68,7 @@
           <IonButton
             color="danger"
             class="delete-button"
-            @click="deletar"
+            @click="abrirConfirmacao"
           >
             Excluir tarefa
           </IonButton>
@@ -91,7 +91,8 @@ import {
   IonToolbar,
   IonButtons,
   IonBackButton,
-  IonTitle
+  IonTitle,
+  alertController
 } from '@ionic/vue'
 
 import { computed } from 'vue'
@@ -124,6 +125,40 @@ function pendente(){
   if(tarefa.value){
     tarefa.value.concluida = false
   }
+}
+
+async function abrirConfirmacao(){
+
+  const alert =
+    await alertController.create({
+
+      header: 'Excluir tarefa',
+
+      message:
+        'Deseja realmente excluir esta tarefa?',
+
+      cssClass: 'custom-alert',
+
+      buttons: [
+
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
+
+        {
+          text: 'Excluir',
+
+          role: 'destructive',
+
+          handler: () => {
+            deletar()
+          }
+        }
+      ]
+    })
+
+  await alert.present()
 }
 
 function deletar(){
@@ -162,7 +197,6 @@ function deletar(){
 }
 
 .title{
-
   color:white;
 }
 
