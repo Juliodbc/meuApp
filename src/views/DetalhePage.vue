@@ -14,7 +14,7 @@
 
         </IonButtons>
 
-        <IonTitle>
+        <IonTitle class="title">
           Detalhes
         </IonTitle>
 
@@ -37,12 +37,37 @@
 
           <p>{{ tarefa.descricao }}</p>
 
-          <IonButton @click="concluir">
+          <div
+            class="status done"
+            v-if="tarefa.concluida"
+          >
+            Concluída
+          </div>
+
+          <div
+            class="status pending"
+            v-else
+          >
+            Pendente
+          </div>
+
+          <IonButton
+            class="action-button"
+            @click="concluir"
+          >
             Marcar como concluída
           </IonButton>
 
           <IonButton
+            class="pending-button"
+            @click="pendente"
+          >
+            Marcar como pendente
+          </IonButton>
+
+          <IonButton
             color="danger"
+            class="delete-button"
             @click="deletar"
           >
             Excluir tarefa
@@ -94,6 +119,13 @@ function concluir(){
   }
 }
 
+function pendente(){
+
+  if(tarefa.value){
+    tarefa.value.concluida = false
+  }
+}
+
 function deletar(){
 
   tarefas.value =
@@ -108,6 +140,7 @@ function deletar(){
 <style scoped>
 
 .background{
+
   position:fixed;
   inset:0;
 
@@ -122,10 +155,15 @@ function deletar(){
 .toolbar{
 
   --background:
-    rgba(2,6,23,.7);
+    rgba(2,6,23,.65);
 
   backdrop-filter:
     blur(18px);
+}
+
+.title{
+
+  color:white;
 }
 
 .container{
@@ -147,7 +185,7 @@ function deletar(){
   width:100%;
   max-width:650px;
 
-  padding:40px;
+  padding:45px;
 
   border-radius:35px;
 
@@ -159,13 +197,18 @@ function deletar(){
 
   backdrop-filter:
     blur(18px);
+
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.45);
 }
 
 h1{
 
   color:white;
 
-  font-size:48px;
+  font-size:52px;
+
+  line-height:1.1;
 
   margin-bottom:20px;
 }
@@ -174,16 +217,83 @@ p{
 
   color:#94a3b8;
 
-  line-height:1.8;
+  line-height:1.9;
 
-  margin-bottom:35px;
+  margin-bottom:30px;
+
+  font-size:16px;
 }
 
-ion-button{
+.status{
+
+  display:inline-flex;
+
+  padding:10px 18px;
+
+  border-radius:999px;
+
+  font-size:13px;
+
+  font-weight:700;
+
+  margin-bottom:30px;
+}
+
+.done{
+
+  background:
+    rgba(34,197,94,.15);
+
+  color:#22c55e;
+}
+
+.pending{
+
+  background:
+    rgba(245,158,11,.15);
+
+  color:#f59e0b;
+}
+
+.action-button{
+
+  --background:
+    linear-gradient(
+      90deg,
+      #3b82f6,
+      #8b5cf6
+    );
+
+  height:55px;
+
+  --border-radius:16px;
+
+  font-weight:700;
 
   margin-bottom:15px;
+}
 
-  height:54px;
+.pending-button{
+
+  --background:
+    linear-gradient(
+      90deg,
+      #f59e0b,
+      #f97316
+    );
+
+  height:55px;
+
+  --border-radius:16px;
+
+  font-weight:700;
+
+  margin-bottom:15px;
+}
+
+.delete-button{
+
+  height:55px;
 
   --border-radius:16px;
 
