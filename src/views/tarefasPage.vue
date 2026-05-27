@@ -1,158 +1,306 @@
 <template>
-  <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Tarefas</ion-title>
-      </ion-toolbar>
-    </ion-header>
+  <IonPage>
 
-    <ion-content class="ion-padding">
+    <IonHeader translucent>
 
-      <!-- 🔹 ADICIONAR -->
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Nova tarefa</ion-card-title>
-        </ion-card-header>
+      <IonToolbar class="toolbar">
 
-        <ion-card-content>
-          <ion-item>
-            <ion-input
-              v-model="novaTarefa"
-              placeholder="Digite uma tarefa..."
-            />
-            <ion-button @click="adicionarNova">
-              <ion-icon :icon="add"></ion-icon>
-            </ion-button>
-          </ion-item>
-        </ion-card-content>
-      </ion-card>
+        <IonButtons slot="start">
 
-      <!-- 🔹 BUSCA -->
-      <ion-item>
-        <ion-input
-          v-model="busca"
-          placeholder="Buscar tarefas..."
-        />
-      </ion-item>
+          <IonBackButton
+            defaultHref="/"
+            text=""
+          />
 
-      <!-- 🔹 FILTRO (igual PDF) -->
-      <ion-segment v-model="filtroAtivo">
-        <ion-segment-button value="todas">
-          <ion-label>Todas</ion-label>
-        </ion-segment-button>
+        </IonButtons>
 
-        <ion-segment-button value="pendentes">
-          <ion-label>Pendentes</ion-label>
-        </ion-segment-button>
+        <IonTitle>
+          Tarefas
+        </IonTitle>
 
-        <ion-segment-button value="feitas">
-          <ion-label>Feitas</ion-label>
-        </ion-segment-button>
-      </ion-segment>
+      </IonToolbar>
 
-      <!-- 🔹 LISTA COM COMPONENTE -->
-      <CardTarefa
-        v-for="tarefa in filtradas"
-        :key="tarefa.id"
-        :tarefa="tarefa"
-        @remover="remover"
-        @concluir="concluir"
-      />
+    </IonHeader>
 
-      <!-- 🔹 STATUS -->
-      <ion-card v-if="filtradas.length === 0">
-        <ion-card-content class="ion-text-center">
-          Nenhuma tarefa encontrada.
-        </ion-card-content>
-      </ion-card>
+    <IonContent fullscreen>
 
-      <!-- 🔹 CONTADOR -->
-      <ion-text class="contador">
-        Pendentes: {{ totalPendentes }}
-      </ion-text>
+      <div class="background"></div>
 
-    </ion-content>
-  </ion-page>
+      <div class="container">
+
+        <div class="create-card">
+
+          <h2>Nova tarefa</h2>
+
+          <IonInput
+            v-model="titulo"
+            placeholder="Título da tarefa"
+          />
+
+          <IonTextarea
+            v-model="descricao"
+            placeholder="Descrição da tarefa"
+          />
+
+          <IonButton @click="adicionar">
+            Adicionar tarefa
+          </IonButton>
+
+        </div>
+
+        <div
+          class="task-card"
+          v-for="item in tarefas"
+          :key="item.id"
+          @click="abrir(item.id)"
+        >
+
+          <div>
+
+            <h3>{{ item.titulo }}</h3>
+
+            <p>{{ item.descricao }}</p>
+
+          </div>
+
+          <span
+            class="status done"
+            v-if="item.concluida"
+          >
+            Concluída
+          </span>
+
+          <span
+            class="status pending"
+            v-else
+          >
+            Pendente
+          </span>
+
+        </div>
+
+      </div>
+
+    </IonContent>
+
+  </IonPage>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { add } from 'ionicons/icons'
-
 import {
   IonPage,
+  IonContent,
+  IonButton,
+  IonInput,
+  IonTextarea,
   IonHeader,
   IonToolbar,
   IonTitle,
-  IonContent,
-  IonInput,
-  IonItem,
-  IonButton,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardContent,
-  IonSegment,
-  IonSegmentButton,
-  IonLabel,
-  IonText,
-  IonIcon
+  IonButtons,
+  IonBackButton
 } from '@ionic/vue'
 
-import CardTarefa from '../components/CardTarefa.vue'
-import { useTarefas } from '../composables/useTarefas'
+import { ref } from 'vue'
 
-const {
-  busca,
-  filtroAtivo,
-  filtradas,
-  totalPendentes,
-  adicionar,
-  remover,
-  concluir
-} = useTarefas()
+import { tarefas } from '../data/tarefas'
 
-const novaTarefa = ref('')
+import { useIonRouter } from '@ionic/vue'
 
-function adicionarNova() {
-  adicionar(novaTarefa.value)
-  novaTarefa.value = ''
+const ionRouter = useIonRouter()
+
+const titulo = ref('')
+const descricao = ref('')
+
+function adicionar(){
+
+  if(
+    !titulo.value.trim() ||
+    !descricao.value.trim()
+  ) return
+
+  tarefas.value.push({
+    id: Date.now(),
+    titulo: titulo.value,
+    descricao: descricao.value,
+    concluida: false
+  })
+
+  titulo.value = ''
+  descricao.value = ''
+}
+
+function abrir(id:number){
+  ionRouter.push(`/tabs/tarefas/${id}`)
 }
 </script>
 
 <style scoped>
 
-/* espaçamento geral */
-ion-card {
-  margin-bottom: 16px;
+.background{
+  position:fixed;
+  inset:0;
+
+  background:
+    linear-gradient(
+      140deg,
+      #020617,
+      #0f172a,
+      #111827
+    );
 }
 
-/* input + botão alinhado bonito */
-ion-item {
-  --inner-padding-end: 6px;
+.toolbar{
+
+  --background:
+    rgba(2,6,23,.7);
+
+  backdrop-filter:
+    blur(18px);
 }
 
-/* segment mais respirável */
-ion-segment {
-  margin: 16px 0;
+.container{
+
+  position:relative;
+
+  padding:25px;
+
+  min-height:100vh;
 }
 
-/* contador */
-.contador {
-  display: block;
-  margin-top: 16px;
-  font-size: 14px;
-  opacity: 0.7;
+.create-card{
+
+  padding:30px;
+
+  margin-bottom:35px;
+
+  border-radius:30px;
+
+  background:
+    rgba(255,255,255,.05);
+
+  border:
+    1px solid rgba(255,255,255,.08);
+
+  backdrop-filter:
+    blur(14px);
 }
 
-/* botão mais clean */
-ion-button {
-  height: 36px;
+h2{
+
+  color:white;
+
+  margin-bottom:20px;
+
+  font-size:32px;
 }
 
-/* centralização fallback */
-.ion-text-center {
-  text-align: center;
+ion-input,
+ion-textarea{
+
+  --color:white;
+
+  --placeholder-color:#94a3b8;
+
+  background:
+    rgba(255,255,255,.05);
+
+  border-radius:15px;
+
+  margin-bottom:18px;
+
+  padding:10px;
 }
 
+ion-button{
+
+  --background:
+    linear-gradient(
+      90deg,
+      #3b82f6,
+      #8b5cf6
+    );
+
+  height:52px;
+
+  --border-radius:15px;
+
+  font-weight:700;
+}
+
+.task-card{
+
+  display:flex;
+
+  justify-content:space-between;
+
+  align-items:center;
+
+  gap:20px;
+
+  padding:25px;
+
+  margin-bottom:20px;
+
+  border-radius:25px;
+
+  background:
+    rgba(255,255,255,.05);
+
+  border:
+    1px solid rgba(255,255,255,.08);
+
+  backdrop-filter:
+    blur(14px);
+
+  transition:.3s;
+}
+
+.task-card:hover{
+
+  transform:
+    translateY(-4px);
+}
+
+h3{
+
+  color:white;
+
+  margin-bottom:10px;
+
+  font-size:24px;
+}
+
+.task-card p{
+
+  color:#94a3b8;
+
+  line-height:1.7;
+}
+
+.status{
+
+  padding:10px 16px;
+
+  border-radius:999px;
+
+  font-size:13px;
+
+  font-weight:700;
+}
+
+.done{
+
+  background:
+    rgba(34,197,94,.15);
+
+  color:#22c55e;
+}
+
+.pending{
+
+  background:
+    rgba(245,158,11,.15);
+
+  color:#f59e0b;
+}
 </style>
